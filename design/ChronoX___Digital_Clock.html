@@ -1,0 +1,1084 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChronoX — Digital Clock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="13e6a543f2caec81===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#3B82F6',
+        'violet-accent': '#8B5CF6',
+        'pure-white': '#FFFFFF',
+        'primary': '#ADC6FF',
+        'on-primary': '#002E6A',
+        'primary-container': '#2170E4',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#D0BCFF',
+        'on-secondary': '#3C0091',
+        'secondary-container': '#6B38D4',
+        'on-secondary-container': '#FFFFFF',
+        'tertiary': '#FFB786',
+        'on-tertiary': '#502400',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'background': '#070B14',
+        'on-background': '#DFE2F0',
+        'surface': '#0A0E17',
+        'on-surface': '#DFE2F0',
+        'surface-container-lowest': '#070B14',
+        'surface-container-low': '#111726',
+        'surface-container': '#171C25',
+        'surface-container-high': '#1E2536',
+        'surface-container-highest': '#283044',
+        'on-surface-variant': '#A6ABBA',
+        'outline': '#8C909F',
+        'outline-variant': '#2C3347',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Blinker"', 'sans-serif'],
+        'headline': ['"Blinker"', 'sans-serif'],
+        'title': ['"Ubuntu Sans"', 'sans-serif'],
+        'body': ['"Ubuntu Sans"', 'sans-serif'],
+        'label': ['"Ubuntu Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['128px', { lineHeight: '128px', letterSpacing: '-2px', fontWeight: '600' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg': ['64px', { lineHeight: '68px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Blinker:wght@400;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;family=Ubuntu+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    .chronox-backdrop {
+      background:
+        radial-gradient(circle at 22% 20%, rgba(59, 130, 246, 0.16), transparent 45%),
+        radial-gradient(circle at 78% 78%, rgba(139, 92, 246, 0.14), transparent 48%),
+        linear-gradient(160deg, #070B14 0%, #0A0E17 52%, #050810 100%);
+      transition: background 300ms ease, color 200ms ease;
+    }
+    .chronox-glass {
+      box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+      transition: transform 180ms ease-out, border-color 180ms ease-out, box-shadow 220ms ease-out, background-color 220ms ease-out;
+    }
+    .chronox-glass:hover {
+      box-shadow: 0 28px 72px -16px rgba(15, 23, 42, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+    }
+    input[type="time"], input[type="number"] {
+      color-scheme: dark;
+    }
+    @keyframes digitTick {
+      0% { opacity: 0.55; transform: translateY(-2px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .digit-tick {
+      animation: digitTick 220ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    @keyframes colonBreath {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .colon-breath {
+      animation: colonBreath 1s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .digit-tick, .colon-breath { animation: none !important; }
+      .chronox-glass, button, a { transition: none !important; }
+    }
+
+    /* Light Mode Theme Overrides */
+    html.chronox-light body {
+      background-color: #F3F6FD;
+      color: #0F172A;
+    }
+    html.chronox-light .chronox-backdrop {
+      background:
+        radial-gradient(circle at 20% 18%, rgba(59, 130, 246, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.12), transparent 48%),
+        linear-gradient(160deg, #F8FAFF 0%, #EEF2FF 52%, #E6ECFA 100%);
+    }
+    html.chronox-light .chronox-glass {
+      background-color: rgba(255, 255, 255, 0.78) !important;
+      border-color: rgba(148, 163, 184, 0.45) !important;
+      box-shadow: 0 18px 48px -14px rgba(15, 23, 42, 0.1), inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+    }
+    html.chronox-light .text-pure-white { color: #0F172A !important; }
+    html.chronox-light .text-on-surface { color: #1E293B !important; }
+    html.chronox-light .text-on-surface-variant { color: #475569 !important; }
+    html.chronox-light .text-primary { color: #2563EB !important; }
+    html.chronox-light .text-secondary { color: #6D28D9 !important; }
+    html.chronox-light .bg-surface-container-high\/80 {
+      background-color: rgba(241, 245, 249, 0.9) !important;
+      border-color: rgba(148, 163, 184, 0.5) !important;
+    }
+    html.chronox-light .bg-surface-container-low\/80 {
+      background-color: rgba(248, 250, 252, 0.92) !important;
+      border-color: rgba(148, 163, 184, 0.45) !important;
+    }
+    html.chronox-light .border-outline-variant\/40,
+    html.chronox-light .border-outline-variant\/50,
+    html.chronox-light .border-outline-variant\/60,
+    html.chronox-light .border-outline-variant\/70 {
+      border-color: rgba(148, 163, 184, 0.45) !important;
+    }
+    html.chronox-light .bg-outline-variant\/50 {
+      background-color: rgba(148, 163, 184, 0.4) !important;
+    }
+    html.chronox-light input[type="time"],
+    html.chronox-light input[type="number"] {
+      color-scheme: light;
+      color: #0F172A !important;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="relative min-h-screen chronox-backdrop flex flex-col justify-between px-gutter-md py-gutter-lg sm:px-gutter-xl sm:py-gutter-xl">
+
+    <!-- Top Navigation / Brand Header -->
+    <header class="w-full max-w-5xl mx-auto flex flex-col gap-gutter-sm">
+      <div class="w-full flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-DEFAULT bg-surface-container-high/80 border border-outline-variant/60 flex items-center justify-center shadow-lg">
+            <span class="material-symbols-outlined text-title-lg text-electric-blue" aria-hidden="true">schedule</span>
+          </div>
+          <div class="flex items-baseline gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-white tracking-tight">ChronoX</span>
+            <span data-design-text-token="label-sm" class="hidden lg:inline font-label text-label-sm text-on-surface-variant uppercase">Precision Clock</span>
+          </div>
+        </div>
+
+        <!-- Desktop Responsive Navigation -->
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-surface-container/60 border border-outline-variant/60 backdrop-blur-md">
+          <a href="#clock-section" class="px-gutter-md py-gutter-xs rounded-full font-label text-label-lg text-on-surface hover:text-pure-white hover:bg-surface-container-high/80 transition-colors duration-state-change ease-state-change">Clock</a>
+          <a href="#tools-section" class="px-gutter-md py-gutter-xs rounded-full font-label text-label-lg text-on-surface hover:text-pure-white hover:bg-surface-container-high/80 transition-colors duration-state-change ease-state-change">Tools</a>
+          <a href="#world-clock-section" class="px-gutter-md py-gutter-xs rounded-full font-label text-label-lg text-on-surface hover:text-pure-white hover:bg-surface-container-high/80 transition-colors duration-state-change ease-state-change">World Clock</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-xs sm:gap-gutter-sm shrink-0">
+          <!-- COMPONENT: button-with-icon -->
+          <button id="format-toggle" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-pressed="false" class="shrink-0 inline-flex items-center gap-gutter-xs sm:gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-sm rounded-full bg-surface-container-high/80 text-on-surface border border-outline-variant/70 hover:border-electric-blue/70 hover:text-pure-white hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change backdrop-blur-md">
+            <span class="material-symbols-outlined text-title-md text-electric-blue" aria-hidden="true">sync_alt</span>
+            <span id="format-label" data-design-text-token="label-lg" class="font-label text-label-lg">12H Mode</span>
+          </button>
+
+          <!-- Theme Toggle (Light / Dark) -->
+          <!-- COMPONENT: button-icon -->
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Switch to light mode" aria-pressed="false" class="w-10 h-10 inline-flex items-center justify-center rounded-full bg-surface-container-high/80 text-on-surface border border-outline-variant/70 hover:border-electric-blue/70 hover:text-pure-white hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change backdrop-blur-md">
+            <span id="theme-icon" class="material-symbols-outlined text-title-lg text-secondary" aria-hidden="true">light_mode</span>
+          </button>
+
+          <!-- COMPONENT: button-icon -->
+          <button id="fullscreen-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle fullscreen" class="hidden sm:inline-flex w-10 h-10 items-center justify-center rounded-full bg-surface-container-high/80 text-on-surface border border-outline-variant/70 hover:border-violet-accent/70 hover:text-pure-white hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary transition-colors duration-state-change ease-state-change backdrop-blur-md">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">fullscreen</span>
+          </button>
+
+          <!-- Mobile Navigation Toggle -->
+          <button id="mobile-nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle navigation menu" class="md:hidden w-10 h-10 inline-flex items-center justify-center rounded-full bg-surface-container-high/80 text-on-surface border border-outline-variant/70 hover:border-electric-blue/70 hover:text-pure-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change backdrop-blur-md">
+            <span id="mobile-nav-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav id="mobile-nav" aria-label="Mobile navigation" class="hidden md:hidden w-full p-gutter-sm rounded-lg bg-surface-container/80 border border-outline-variant/60 backdrop-blur-xl flex flex-wrap items-center justify-around gap-gutter-xs">
+        <a href="#clock-section" class="px-gutter-md py-gutter-xs rounded-full font-label text-label-lg text-on-surface hover:text-pure-white hover:bg-surface-container-high/80">Clock</a>
+        <a href="#tools-section" class="px-gutter-md py-gutter-xs rounded-full font-label text-label-lg text-on-surface hover:text-pure-white hover:bg-surface-container-high/80">Tools</a>
+        <a href="#world-clock-section" class="px-gutter-md py-gutter-xs rounded-full font-label text-label-lg text-on-surface hover:text-pure-white hover:bg-surface-container-high/80">World Clock</a>
+      </nav>
+    </header>
+
+    <!-- Main Center Stage -->
+    <main class="w-full max-w-5xl mx-auto my-auto py-gutter-xl flex flex-col items-center gap-gutter-lg sm:gap-gutter-xl">
+
+      <!-- Active Alert Banner (Timer / Alarm) -->
+      <div id="chronox-alert" role="alert" aria-live="assertive" class="hidden w-full p-gutter-md sm:px-gutter-lg rounded-lg bg-secondary-container/90 border border-secondary/60 backdrop-blur-xl shadow-2xl flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-full bg-surface-container-lowest/40 flex items-center justify-center shrink-0">
+            <span id="chronox-alert-icon" class="material-symbols-outlined text-title-lg text-pure-white" aria-hidden="true">notifications_active</span>
+          </div>
+          <div>
+            <p id="chronox-alert-title" data-design-text-token="title-md" class="font-title text-title-md text-on-secondary-container">Alert</p>
+            <p id="chronox-alert-message" data-design-text-token="body-md" class="font-body text-body-md text-secondary">Time reached.</p>
+          </div>
+        </div>
+        <button id="chronox-alert-dismiss" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-primary-container text-on-primary-container hover:bg-electric-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Dismiss</span>
+        </button>
+      </div>
+
+      <!-- Primary Digital Clock Glass Card -->
+      <section id="clock-section" aria-label="Digital Clock Display" class="w-full p-gutter-lg sm:p-section rounded-xl bg-surface-container/60 border border-outline-variant/60 backdrop-blur-xl chronox-glass flex flex-col items-center text-center gap-gutter-lg">
+        <!-- Status & Timezone Pill -->
+        <div class="flex flex-wrap items-center justify-center gap-gutter-sm">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-high/80 border border-outline-variant/60">
+            <span class="w-2 h-2 rounded-full bg-electric-blue" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Live Local Time</span>
+          </span>
+          <span id="timezone-pill" data-design-text-token="mono-sm" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-low/80 border border-outline-variant/50 font-mono text-mono-sm text-secondary uppercase">
+            PST · UTC-08:00
+          </span>
+        </div>
+
+        <!-- Center Time Readout: Hours, Minutes, Seconds + AM/PM -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-gutter-md sm:gap-gutter-lg py-gutter-sm">
+          <div class="flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm tabular-nums">
+            <span id="clock-hours-minutes" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-xl" class="font-display text-display-lg sm:text-display-xl text-pure-white tracking-tight">09:43</span>
+            <span id="clock-colon-sec" class="font-display text-headline-lg sm:text-display-lg text-electric-blue colon-breath" aria-hidden="true">:</span>
+            <span id="clock-seconds" data-design-text-token="display-lg" class="font-mono text-headline-lg-mobile sm:text-display-lg text-primary tabular-nums">08</span>
+          </div>
+
+          <!-- AM / PM Indicator Badge -->
+          <div id="ampm-container" class="flex sm:flex-col items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-surface-container-high/80 border border-outline-variant/60">
+            <span id="clock-ampm" data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-white uppercase tracking-wider">AM</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary uppercase">Meridiem</span>
+          </div>
+        </div>
+
+        <!-- Subtle Divider -->
+        <div class="w-full max-w-md h-px bg-outline-variant/50" aria-hidden="true"></div>
+
+        <!-- Full Date Summary Line -->
+        <p id="full-date-summary" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface text-balance">
+          Friday, December 11, 2026
+        </p>
+      </section>
+
+      <!-- Responsive Date Breakdown Glass Cards (Day, Date, Month) -->
+      <section aria-label="Date breakdown" class="w-full grid grid-cols-1 sm:grid-cols-3 gap-gutter-md sm:gap-gutter-lg items-stretch">
+
+        <!-- Current Day Card -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded-lg bg-surface-container/55 border border-outline-variant/60 backdrop-blur-xl chronox-glass flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Day of Week</span>
+            <span class="material-symbols-outlined text-title-md text-electric-blue" aria-hidden="true">today</span>
+          </header>
+          <div>
+            <p id="card-day" data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-white">Friday</p>
+            <p id="card-week" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Week 50</p>
+          </div>
+        </article>
+
+        <!-- Current Date Card -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded-lg bg-surface-container/55 border border-outline-variant/60 backdrop-blur-xl chronox-glass flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Date</span>
+            <span class="material-symbols-outlined text-title-md text-violet-accent" aria-hidden="true">calendar_month</span>
+          </header>
+          <div>
+            <p id="card-date" data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-white tabular-nums">11</p>
+            <p id="card-year" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">Year 2026</p>
+          </div>
+        </article>
+
+        <!-- Current Month Card -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-lg rounded-lg bg-surface-container/55 border border-outline-variant/60 backdrop-blur-xl chronox-glass flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Month</span>
+            <span class="material-symbols-outlined text-title-md text-electric-blue" aria-hidden="true">date_range</span>
+          </header>
+          <div>
+            <p id="card-month" data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-white">December</p>
+            <p id="card-quarter" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Quarter 4</p>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- Interactive Tools: Stopwatch, Countdown Timer, Alarm Clock -->
+      <section id="tools-section" aria-label="ChronoX Tools" class="w-full grid grid-cols-1 lg:grid-cols-3 gap-gutter-md sm:gap-gutter-lg items-stretch">
+
+        <!-- Stopwatch Card -->
+        <!-- COMPONENT: card-action -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-gutter-lg rounded-lg bg-surface-container/60 border border-outline-variant/60 backdrop-blur-xl chronox-glass flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-electric-blue" aria-hidden="true">timer</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-pure-white">Stopwatch</h2>
+            </div>
+            <span id="sw-status" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Ready</span>
+          </header>
+
+          <div class="py-gutter-sm px-gutter-md rounded-md bg-surface-container-low/80 border border-outline-variant/50 flex items-baseline justify-center gap-gutter-xs tabular-nums">
+            <span id="sw-main" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-pure-white">00:00:00</span>
+            <span id="sw-ms" data-design-text-token="title-md" class="font-mono text-title-md text-electric-blue">.00</span>
+          </div>
+
+          <footer class="flex items-center gap-gutter-sm">
+            <button id="sw-toggle" type="button" class="flex-1 px-gutter-md py-gutter-sm rounded-full bg-primary-container text-on-primary-container hover:bg-electric-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+              <span id="sw-toggle-label" data-design-text-token="label-lg" class="font-label text-label-lg">Start</span>
+            </button>
+            <button id="sw-reset" type="button" class="px-gutter-md py-gutter-sm rounded-full bg-surface-container-high/80 text-on-surface border border-outline-variant/70 hover:border-electric-blue/70 hover:text-pure-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Reset</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Countdown Timer Card -->
+        <!-- COMPONENT: card-action -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-gutter-lg rounded-lg bg-surface-container/60 border border-outline-variant/60 backdrop-blur-xl chronox-glass flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-violet-accent" aria-hidden="true">hourglass_top</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-pure-white">Countdown</h2>
+            </div>
+            <span id="tm-status" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Ready</span>
+          </header>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="py-gutter-sm px-gutter-md rounded-md bg-surface-container-low/80 border border-outline-variant/50 flex items-center justify-center tabular-nums">
+              <span id="tm-display" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-pure-white">00:05:00</span>
+            </div>
+            <div class="grid grid-cols-3 gap-gutter-xs">
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Hrs</span>
+                <input id="tm-hours" type="number" min="0" max="99" value="0" aria-label="Countdown hours" class="w-full px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-high/80 border border-outline-variant/70 text-pure-white font-mono text-mono-sm text-center focus:border-violet-accent focus:ring-0 tabular-nums">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Min</span>
+                <input id="tm-minutes" type="number" min="0" max="59" value="5" aria-label="Countdown minutes" class="w-full px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-high/80 border border-outline-variant/70 text-pure-white font-mono text-mono-sm text-center focus:border-violet-accent focus:ring-0 tabular-nums">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sec</span>
+                <input id="tm-seconds" type="number" min="0" max="59" value="0" aria-label="Countdown seconds" class="w-full px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-high/80 border border-outline-variant/70 text-pure-white font-mono text-mono-sm text-center focus:border-violet-accent focus:ring-0 tabular-nums">
+              </label>
+            </div>
+          </div>
+
+          <footer class="flex items-center gap-gutter-sm">
+            <button id="tm-toggle" type="button" class="flex-1 px-gutter-md py-gutter-sm rounded-full bg-secondary-container text-on-secondary-container hover:bg-violet-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary transition-colors duration-state-change ease-state-change">
+              <span id="tm-toggle-label" data-design-text-token="label-lg" class="font-label text-label-lg">Start</span>
+            </button>
+            <button id="tm-reset" type="button" class="px-gutter-md py-gutter-sm rounded-full bg-surface-container-high/80 text-on-surface border border-outline-variant/70 hover:border-violet-accent/70 hover:text-pure-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Reset</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Alarm Clock Card -->
+        <!-- COMPONENT: card-action -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full p-gutter-lg rounded-lg bg-surface-container/60 border border-outline-variant/60 backdrop-blur-xl chronox-glass flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-electric-blue" aria-hidden="true">alarm</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-pure-white">Alarm</h2>
+            </div>
+            <span id="al-status" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Off</span>
+          </header>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="py-gutter-sm px-gutter-md rounded-md bg-surface-container-low/80 border border-outline-variant/50 flex items-center justify-between gap-gutter-sm">
+              <span id="al-display" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-pure-white tabular-nums">07:00 AM</span>
+              <button id="al-enable" type="button" role="switch" aria-checked="false" aria-label="Enable alarm" class="w-12 h-7 rounded-full bg-surface-container-highest border border-outline-variant/70 p-gutter-xs flex items-center transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                <span id="al-knob" class="w-5 h-5 rounded-full bg-on-surface-variant transition-transform duration-state-change ease-state-change"></span>
+              </button>
+            </div>
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Set Alarm Time</span>
+              <input id="al-time-input" type="time" value="07:00" aria-label="Alarm time" class="w-full px-gutter-md py-gutter-xs rounded-sm bg-surface-container-high/80 border border-outline-variant/70 text-pure-white font-mono text-mono-sm focus:border-electric-blue focus:ring-0 tabular-nums">
+            </label>
+          </div>
+
+          <footer class="flex items-center justify-between gap-gutter-sm">
+            <span id="al-hint" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Alarm disabled</span>
+            <button id="al-set-btn" type="button" class="px-gutter-md py-gutter-sm rounded-full bg-primary-container text-on-primary-container hover:bg-electric-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+              <span id="al-set-label" data-design-text-token="label-lg" class="font-label text-label-lg">Arm Alarm</span>
+            </button>
+          </footer>
+        </article>
+
+      </section>
+
+      <!-- World Clock Section -->
+      <section id="world-clock-section" aria-label="World Clock" class="w-full flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg text-electric-blue" aria-hidden="true">public</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-white">World Clock</h2>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">6 Global Zones</span>
+        </div>
+
+        <div id="world-clock-grid" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md sm:gap-gutter-lg items-stretch">
+          <article data-tz="Asia/Kolkata" class="h-full p-gutter-lg rounded-lg bg-surface-container/55 border border-outline-variant/60 backdrop-blur-xl chronox-glass flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-pure-white">Hyderabad</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">India</p>
+              </div>
+              <span data-role="wc-zone" data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high/80 border border-outline-variant/50 font-mono text-mono-sm text-primary uppercase">IST</span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <p data-role="wc-time" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-pure-white tabular-nums">--:--:--</p>
+              <p data-role="wc-date" data-design-text-token="body-md" class="font-body text-body-md text-secondary">---</p>
+            </div>
+          </article>
+
+          <article data-tz="Europe/London" class="h-full p-gutter-lg rounded-lg bg-surface-container/55 border border-outline-variant/60 backdrop-blur-xl chronox-glass flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-pure-white">London</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">United Kingdom</p>
+              </div>
+              <span data-role="wc-zone" data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high/80 border border-outline-variant/50 font-mono text-mono-sm text-primary uppercase">GMT</span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <p data-role="wc-time" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-pure-white tabular-nums">--:--:--</p>
+              <p data-role="wc-date" data-design-text-token="body-md" class="font-body text-body-md text-secondary">---</p>
+            </div>
+          </article>
+
+          <article data-tz="America/New_York" class="h-full p-gutter-lg rounded-lg bg-surface-container/55 border border-outline-variant/60 backdrop-blur-xl chronox-glass flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-pure-white">New York</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">USA</p>
+              </div>
+              <span data-role="wc-zone" data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high/80 border border-outline-variant/50 font-mono text-mono-sm text-primary uppercase">EST</span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <p data-role="wc-time" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-pure-white tabular-nums">--:--:--</p>
+              <p data-role="wc-date" data-design-text-token="body-md" class="font-body text-body-md text-secondary">---</p>
+            </div>
+          </article>
+
+          <article data-tz="Asia/Tokyo" class="h-full p-gutter-lg rounded-lg bg-surface-container/55 border border-outline-variant/60 backdrop-blur-xl chronox-glass flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-pure-white">Tokyo</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Japan</p>
+              </div>
+              <span data-role="wc-zone" data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high/80 border border-outline-variant/50 font-mono text-mono-sm text-primary uppercase">JST</span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <p data-role="wc-time" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-pure-white tabular-nums">--:--:--</p>
+              <p data-role="wc-date" data-design-text-token="body-md" class="font-body text-body-md text-secondary">---</p>
+            </div>
+          </article>
+
+          <article data-tz="Asia/Dubai" class="h-full p-gutter-lg rounded-lg bg-surface-container/55 border border-outline-variant/60 backdrop-blur-xl chronox-glass flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-pure-white">Dubai</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">UAE</p>
+              </div>
+              <span data-role="wc-zone" data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high/80 border border-outline-variant/50 font-mono text-mono-sm text-primary uppercase">GST</span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <p data-role="wc-time" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-pure-white tabular-nums">--:--:--</p>
+              <p data-role="wc-date" data-design-text-token="body-md" class="font-body text-body-md text-secondary">---</p>
+            </div>
+          </article>
+
+          <article data-tz="Australia/Sydney" class="h-full p-gutter-lg rounded-lg bg-surface-container/55 border border-outline-variant/60 backdrop-blur-xl chronox-glass flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-pure-white">Sydney</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Australia</p>
+              </div>
+              <span data-role="wc-zone" data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high/80 border border-outline-variant/50 font-mono text-mono-sm text-primary uppercase">AEDT</span>
+            </header>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <p data-role="wc-time" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-pure-white tabular-nums">--:--:--</p>
+              <p data-role="wc-date" data-design-text-token="body-md" class="font-body text-body-md text-secondary">---</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="w-full max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-gutter-sm pt-gutter-md border-t border-outline-variant/40 text-center sm:text-left">
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+        ChronoX · Synchronized to system clock
+      </p>
+      <p id="iso-stamp" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+        2026-12-11
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var is24Hour = false;
+
+      var hmEl = document.getElementById('clock-hours-minutes');
+      var secEl = document.getElementById('clock-seconds');
+      var ampmEl = document.getElementById('clock-ampm');
+      var ampmContainer = document.getElementById('ampm-container');
+      var summaryEl = document.getElementById('full-date-summary');
+      var dayEl = document.getElementById('card-day');
+      var weekEl = document.getElementById('card-week');
+      var dateEl = document.getElementById('card-date');
+      var yearEl = document.getElementById('card-year');
+      var monthEl = document.getElementById('card-month');
+      var quarterEl = document.getElementById('card-quarter');
+      var tzEl = document.getElementById('timezone-pill');
+      var isoEl = document.getElementById('iso-stamp');
+      var formatToggle = document.getElementById('format-toggle');
+      var formatLabel = document.getElementById('format-label');
+      var fullscreenToggle = document.getElementById('fullscreen-toggle');
+
+      function pad(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function getWeekNumber(d) {
+        var date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        var dayNum = date.getUTCDay() || 7;
+        date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+        var yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+        return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+      }
+
+      function formatOffset(offsetMinutes) {
+        var total = -offsetMinutes;
+        var sign = total >= 0 ? '+' : '-';
+        var abs = Math.abs(total);
+        var hrs = pad(Math.floor(abs / 60));
+        var mins = pad(abs % 60);
+        return 'UTC' + sign + hrs + ':' + mins;
+      }
+
+      function updateClock() {
+        var now = new Date();
+        var rawHours = now.getHours();
+        var minutes = pad(now.getMinutes());
+        var seconds = pad(now.getSeconds());
+        var ampm = rawHours >= 12 ? 'PM' : 'AM';
+
+        var displayHours = is24Hour ? rawHours : (rawHours % 12 || 12);
+        hmEl.textContent = pad(displayHours) + ':' + minutes;
+        if (secEl.textContent !== seconds) {
+          secEl.textContent = seconds;
+          secEl.classList.remove('digit-tick');
+          void secEl.offsetWidth;
+          secEl.classList.add('digit-tick');
+        }
+
+        if (is24Hour) {
+          ampmContainer.classList.add('hidden');
+        } else {
+          ampmContainer.classList.remove('hidden');
+          ampmEl.textContent = ampm;
+        }
+
+        var weekday = now.toLocaleDateString('en-US', { weekday: 'long' });
+        var month = now.toLocaleDateString('en-US', { month: 'long' });
+        var dayNum = now.getDate();
+        var year = now.getFullYear();
+
+        summaryEl.textContent = weekday + ', ' + month + ' ' + dayNum + ', ' + year;
+        dayEl.textContent = weekday;
+        weekEl.textContent = 'Week ' + getWeekNumber(now);
+        dateEl.textContent = pad(dayNum);
+        yearEl.textContent = 'Year ' + year;
+        monthEl.textContent = month;
+        quarterEl.textContent = 'Quarter ' + (Math.floor(now.getMonth() / 3) + 1);
+        isoEl.textContent = year + '-' + pad(now.getMonth() + 1) + '-' + pad(dayNum);
+
+        var tzShort = '';
+        try {
+          var parts = now.toLocaleTimeString('en-US', { timeZoneName: 'short' }).split(' ');
+          tzShort = parts[parts.length - 1] || '';
+        } catch (e) {
+          tzShort = '';
+        }
+        var utcOffset = formatOffset(now.getTimezoneOffset());
+        tzEl.textContent = tzShort ? (tzShort + ' · ' + utcOffset) : utcOffset;
+
+        checkAlarm(now);
+        updateWorldClocks(now);
+      }
+
+      // ---- World Clock (Intl.DateTimeFormat) ----
+      var worldCards = document.querySelectorAll('#world-clock-grid article[data-tz]');
+      function updateWorldClocks(now) {
+        for (var i = 0; i < worldCards.length; i++) {
+          var card = worldCards[i];
+          var tz = card.getAttribute('data-tz');
+          var timeEl = card.querySelector('[data-role="wc-time"]');
+          var dateEl = card.querySelector('[data-role="wc-date"]');
+          var zoneEl = card.querySelector('[data-role="wc-zone"]');
+          try {
+            var timeFmt = new Intl.DateTimeFormat('en-US', {
+              timeZone: tz,
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              hour12: !is24Hour
+            });
+            var dateFmt = new Intl.DateTimeFormat('en-US', {
+              timeZone: tz,
+              weekday: 'short',
+              month: 'short',
+              day: 'numeric'
+            });
+            var zoneFmt = new Intl.DateTimeFormat('en-US', {
+              timeZone: tz,
+              timeZoneName: 'short'
+            });
+            timeEl.textContent = timeFmt.format(now);
+            dateEl.textContent = dateFmt.format(now);
+            var zoneParts = zoneFmt.formatToParts(now);
+            for (var j = 0; j < zoneParts.length; j++) {
+              if (zoneParts[j].type === 'timeZoneName') {
+                zoneEl.textContent = zoneParts[j].value;
+                break;
+              }
+            }
+          } catch (e) {}
+        }
+      }
+
+      // ---- Alert Banner & Gentle Chime ----
+      var alertEl = document.getElementById('chronox-alert');
+      var alertIconEl = document.getElementById('chronox-alert-icon');
+      var alertTitleEl = document.getElementById('chronox-alert-title');
+      var alertMessageEl = document.getElementById('chronox-alert-message');
+      var alertDismissBtn = document.getElementById('chronox-alert-dismiss');
+
+      function playChime() {
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          var ctx = new AudioCtx();
+          var nowTime = ctx.currentTime;
+          [523.25, 659.25, 783.99].forEach(function (freq, idx) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, nowTime + idx * 0.14);
+            gain.gain.setValueAtTime(0.001, nowTime + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.12, nowTime + idx * 0.14 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, nowTime + idx * 0.14 + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(nowTime + idx * 0.14);
+            osc.stop(nowTime + idx * 0.14 + 0.46);
+          });
+        } catch (e) {}
+      }
+
+      function showAlert(title, message, iconName) {
+        alertIconEl.textContent = iconName || 'notifications_active';
+        alertTitleEl.textContent = title;
+        alertMessageEl.textContent = message;
+        alertEl.classList.remove('hidden');
+        playChime();
+      }
+
+      alertDismissBtn.addEventListener('click', function () {
+        alertEl.classList.add('hidden');
+      });
+
+      // ---- Stopwatch ----
+      var swMainEl = document.getElementById('sw-main');
+      var swMsEl = document.getElementById('sw-ms');
+      var swStatusEl = document.getElementById('sw-status');
+      var swToggleBtn = document.getElementById('sw-toggle');
+      var swToggleLabel = document.getElementById('sw-toggle-label');
+      var swResetBtn = document.getElementById('sw-reset');
+
+      var swRunning = false;
+      var swElapsedMs = 0;
+      var swLastTick = 0;
+      var swInterval = null;
+
+      function renderStopwatch(msTotal) {
+        var totalSeconds = Math.floor(msTotal / 1000);
+        var hrs = Math.floor(totalSeconds / 3600);
+        var mins = Math.floor((totalSeconds % 3600) / 60);
+        var secs = totalSeconds % 60;
+        var centis = Math.floor((msTotal % 1000) / 10);
+        swMainEl.textContent = pad(hrs) + ':' + pad(mins) + ':' + pad(secs);
+        swMsEl.textContent = '.' + pad(centis);
+      }
+
+      swToggleBtn.addEventListener('click', function () {
+        if (!swRunning) {
+          swRunning = true;
+          swLastTick = Date.now();
+          swStatusEl.textContent = 'Running';
+          swStatusEl.classList.remove('text-on-surface-variant');
+          swStatusEl.classList.add('text-electric-blue');
+          swToggleLabel.textContent = 'Pause';
+          swInterval = setInterval(function () {
+            var nowMs = Date.now();
+            swElapsedMs += nowMs - swLastTick;
+            swLastTick = nowMs;
+            renderStopwatch(swElapsedMs);
+          }, 16);
+        } else {
+          swRunning = false;
+          clearInterval(swInterval);
+          swElapsedMs += Date.now() - swLastTick;
+          renderStopwatch(swElapsedMs);
+          swStatusEl.textContent = 'Paused';
+          swStatusEl.classList.remove('text-electric-blue');
+          swStatusEl.classList.add('text-secondary');
+          swToggleLabel.textContent = 'Resume';
+        }
+      });
+
+      swResetBtn.addEventListener('click', function () {
+        swRunning = false;
+        clearInterval(swInterval);
+        swElapsedMs = 0;
+        renderStopwatch(0);
+        swStatusEl.textContent = 'Ready';
+        swStatusEl.classList.remove('text-electric-blue', 'text-secondary');
+        swStatusEl.classList.add('text-on-surface-variant');
+        swToggleLabel.textContent = 'Start';
+      });
+
+      // ---- Countdown Timer ----
+      var tmDisplayEl = document.getElementById('tm-display');
+      var tmStatusEl = document.getElementById('tm-status');
+      var tmHoursInput = document.getElementById('tm-hours');
+      var tmMinutesInput = document.getElementById('tm-minutes');
+      var tmSecondsInput = document.getElementById('tm-seconds');
+      var tmToggleBtn = document.getElementById('tm-toggle');
+      var tmToggleLabel = document.getElementById('tm-toggle-label');
+      var tmResetBtn = document.getElementById('tm-reset');
+
+      var tmRunning = false;
+      var tmRemainingMs = 5 * 60 * 1000;
+      var tmEndTime = 0;
+      var tmInterval = null;
+
+      function readInputsToMs() {
+        var h = Math.max(0, Math.min(99, parseInt(tmHoursInput.value, 10) || 0));
+        var m = Math.max(0, Math.min(59, parseInt(tmMinutesInput.value, 10) || 0));
+        var s = Math.max(0, Math.min(59, parseInt(tmSecondsInput.value, 10) || 0));
+        return ((h * 3600) + (m * 60) + s) * 1000;
+      }
+
+      function renderTimer(msTotal) {
+        var totalSeconds = Math.ceil(Math.max(0, msTotal) / 1000);
+        var hrs = Math.floor(totalSeconds / 3600);
+        var mins = Math.floor((totalSeconds % 3600) / 60);
+        var secs = totalSeconds % 60;
+        tmDisplayEl.textContent = pad(hrs) + ':' + pad(mins) + ':' + pad(secs);
+      }
+
+      function syncTimerFromInputs() {
+        if (tmRunning) return;
+        tmRemainingMs = readInputsToMs();
+        renderTimer(tmRemainingMs);
+      }
+
+      [tmHoursInput, tmMinutesInput, tmSecondsInput].forEach(function (inp) {
+        inp.addEventListener('input', syncTimerFromInputs);
+      });
+
+      tmToggleBtn.addEventListener('click', function () {
+        if (!tmRunning) {
+          if (tmRemainingMs <= 0) {
+            tmRemainingMs = readInputsToMs();
+          }
+          if (tmRemainingMs <= 0) {
+            showAlert('Set Timer Duration', 'Enter hours, minutes, or seconds greater than zero.', 'hourglass_empty');
+            return;
+          }
+          tmRunning = true;
+          tmEndTime = Date.now() + tmRemainingMs;
+          tmStatusEl.textContent = 'Running';
+          tmStatusEl.classList.remove('text-on-surface-variant', 'text-secondary');
+          tmStatusEl.classList.add('text-violet-accent');
+          tmToggleLabel.textContent = 'Pause';
+          tmInterval = setInterval(function () {
+            var left = tmEndTime - Date.now();
+            if (left <= 0) {
+              clearInterval(tmInterval);
+              tmRunning = false;
+              tmRemainingMs = 0;
+              renderTimer(0);
+              tmStatusEl.textContent = 'Done';
+              tmToggleLabel.textContent = 'Start';
+              showAlert('Countdown Complete', 'Your countdown timer has finished.', 'hourglass_bottom');
+            } else {
+              tmRemainingMs = left;
+              renderTimer(left);
+            }
+          }, 100);
+        } else {
+          tmRunning = false;
+          clearInterval(tmInterval);
+          tmRemainingMs = Math.max(0, tmEndTime - Date.now());
+          renderTimer(tmRemainingMs);
+          tmStatusEl.textContent = 'Paused';
+          tmStatusEl.classList.remove('text-violet-accent');
+          tmStatusEl.classList.add('text-secondary');
+          tmToggleLabel.textContent = 'Resume';
+        }
+      });
+
+      tmResetBtn.addEventListener('click', function () {
+        tmRunning = false;
+        clearInterval(tmInterval);
+        tmRemainingMs = readInputsToMs();
+        renderTimer(tmRemainingMs);
+        tmStatusEl.textContent = 'Ready';
+        tmStatusEl.classList.remove('text-violet-accent', 'text-secondary');
+        tmStatusEl.classList.add('text-on-surface-variant');
+        tmToggleLabel.textContent = 'Start';
+      });
+
+      // ---- Alarm Clock ----
+      var alStatusEl = document.getElementById('al-status');
+      var alDisplayEl = document.getElementById('al-display');
+      var alEnableBtn = document.getElementById('al-enable');
+      var alKnobEl = document.getElementById('al-knob');
+      var alTimeInput = document.getElementById('al-time-input');
+      var alHintEl = document.getElementById('al-hint');
+      var alSetBtn = document.getElementById('al-set-btn');
+      var alSetLabel = document.getElementById('al-set-label');
+
+      var alarmEnabled = false;
+      var alarmTimeValue = alTimeInput.value || '07:00';
+      var lastFiredMinuteKey = '';
+
+      function formatAlarmText(hhmm) {
+        var parts = hhmm.split(':');
+        var h = parseInt(parts[0], 10) || 0;
+        var m = parseInt(parts[1], 10) || 0;
+        if (is24Hour) {
+          return pad(h) + ':' + pad(m);
+        }
+        var ampm = h >= 12 ? 'PM' : 'AM';
+        var h12 = h % 12 || 12;
+        return pad(h12) + ':' + pad(m) + ' ' + ampm;
+      }
+
+      function renderAlarmState() {
+        alDisplayEl.textContent = formatAlarmText(alarmTimeValue);
+        alEnableBtn.setAttribute('aria-checked', String(alarmEnabled));
+        if (alarmEnabled) {
+          alStatusEl.textContent = 'Armed';
+          alStatusEl.classList.remove('text-on-surface-variant');
+          alStatusEl.classList.add('text-electric-blue');
+          alEnableBtn.classList.remove('bg-surface-container-highest');
+          alEnableBtn.classList.add('bg-primary-container');
+          alKnobEl.classList.remove('bg-on-surface-variant');
+          alKnobEl.classList.add('bg-pure-white', 'translate-x-5');
+          alHintEl.textContent = 'Active for ' + formatAlarmText(alarmTimeValue);
+          alSetLabel.textContent = 'Disable';
+        } else {
+          alStatusEl.textContent = 'Off';
+          alStatusEl.classList.remove('text-electric-blue');
+          alStatusEl.classList.add('text-on-surface-variant');
+          alEnableBtn.classList.remove('bg-primary-container');
+          alEnableBtn.classList.add('bg-surface-container-highest');
+          alKnobEl.classList.remove('bg-pure-white', 'translate-x-5');
+          alKnobEl.classList.add('bg-on-surface-variant');
+          alHintEl.textContent = 'Alarm disabled';
+          alSetLabel.textContent = 'Arm Alarm';
+        }
+      }
+
+      function checkAlarm(now) {
+        if (!alarmEnabled || !alarmTimeValue) return;
+        var currentHHMM = pad(now.getHours()) + ':' + pad(now.getMinutes());
+        var minuteKey = now.getFullYear() + '-' + now.getMonth() + '-' + now.getDate() + '-' + currentHHMM;
+        if (currentHHMM === alarmTimeValue && lastFiredMinuteKey !== minuteKey) {
+          lastFiredMinuteKey = minuteKey;
+          showAlert('Alarm Triggered', 'Alarm reached for ' + formatAlarmText(alarmTimeValue) + '.', 'alarm_on');
+        }
+      }
+
+      alTimeInput.addEventListener('change', function () {
+        if (alTimeInput.value) {
+          alarmTimeValue = alTimeInput.value;
+          lastFiredMinuteKey = '';
+          renderAlarmState();
+        }
+      });
+
+      alEnableBtn.addEventListener('click', function () {
+        alarmEnabled = !alarmEnabled;
+        lastFiredMinuteKey = '';
+        renderAlarmState();
+      });
+
+      alSetBtn.addEventListener('click', function () {
+        if (alTimeInput.value) {
+          alarmTimeValue = alTimeInput.value;
+        }
+        alarmEnabled = !alarmEnabled;
+        lastFiredMinuteKey = '';
+        renderAlarmState();
+      });
+
+      // ---- Format & Fullscreen Persistence ----
+      try {
+        if (localStorage.getItem('chronox-24h') === 'true') {
+          is24Hour = true;
+          formatToggle.setAttribute('aria-pressed', 'true');
+          formatLabel.textContent = '24H Mode';
+        }
+      } catch (e) {}
+
+      formatToggle.addEventListener('click', function () {
+        is24Hour = !is24Hour;
+        formatToggle.setAttribute('aria-pressed', String(is24Hour));
+        formatLabel.textContent = is24Hour ? '24H Mode' : '12H Mode';
+        try {
+          localStorage.setItem('chronox-24h', String(is24Hour));
+        } catch (e) {}
+        updateClock();
+        renderAlarmState();
+      });
+
+      fullscreenToggle.addEventListener('click', function () {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+          } else {
+            document.exitFullscreen();
+          }
+        } catch (e) {}
+      });
+
+      // ---- Light / Dark Theme Toggle ----
+      var themeToggle = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
+      var isLightMode = false;
+
+      function applyTheme(light) {
+        isLightMode = light;
+        if (light) {
+          document.documentElement.classList.add('chronox-light');
+          themeIcon.textContent = 'dark_mode';
+          themeToggle.setAttribute('aria-pressed', 'true');
+          themeToggle.setAttribute('aria-label', 'Switch to dark mode');
+        } else {
+          document.documentElement.classList.remove('chronox-light');
+          themeIcon.textContent = 'light_mode';
+          themeToggle.setAttribute('aria-pressed', 'false');
+          themeToggle.setAttribute('aria-label', 'Switch to light mode');
+        }
+      }
+
+      try {
+        if (localStorage.getItem('chronox-theme') === 'light') {
+          applyTheme(true);
+        }
+      } catch (e) {}
+
+      themeToggle.addEventListener('click', function () {
+        applyTheme(!isLightMode);
+        try {
+          localStorage.setItem('chronox-theme', isLightMode ? 'light' : 'dark');
+        } catch (e) {}
+      });
+
+      // ---- Mobile Navigation Toggle ----
+      var mobileNavToggle = document.getElementById('mobile-nav-toggle');
+      var mobileNav = document.getElementById('mobile-nav');
+      var mobileNavIcon = document.getElementById('mobile-nav-icon');
+
+      mobileNavToggle.addEventListener('click', function () {
+        var isHidden = mobileNav.classList.contains('hidden');
+        if (isHidden) {
+          mobileNav.classList.remove('hidden');
+          mobileNavToggle.setAttribute('aria-expanded', 'true');
+          mobileNavIcon.textContent = 'close';
+        } else {
+          mobileNav.classList.add('hidden');
+          mobileNavToggle.setAttribute('aria-expanded', 'false');
+          mobileNavIcon.textContent = 'menu';
+        }
+      });
+
+      var mobileLinks = mobileNav.querySelectorAll('a');
+      for (var m = 0; m < mobileLinks.length; m++) {
+        mobileLinks[m].addEventListener('click', function () {
+          mobileNav.classList.add('hidden');
+          mobileNavToggle.setAttribute('aria-expanded', 'false');
+          mobileNavIcon.textContent = 'menu';
+        });
+      }
+
+      renderStopwatch(0);
+      renderTimer(tmRemainingMs);
+      renderAlarmState();
+      updateClock();
+
+      var msUntilNextSecond = 1000 - (Date.now() % 1000);
+      setTimeout(function () {
+        updateClock();
+        setInterval(updateClock, 1000);
+      }, msUntilNextSecond);
+    })();
+  </script>
+
+
+</body></html>

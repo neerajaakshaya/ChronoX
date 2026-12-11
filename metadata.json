@@ -1,0 +1,6 @@
+{
+  "name": "ChronoX — Digital Clock",
+  "description": "A precision digital clock workspace featuring live local time, date breakdown, stopwatch, countdown timer, alarm, and 6-zone world clock.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

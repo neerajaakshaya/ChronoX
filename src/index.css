@@ -1,0 +1,151 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Blinker", sans-serif;
+  --font-headline: "Blinker", sans-serif;
+  --font-title: "Ubuntu Sans", sans-serif;
+  --font-body: "Ubuntu Sans", sans-serif;
+  --font-label: "Ubuntu Sans", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+
+  --color-electric-blue: #3B82F6;
+  --color-violet-accent: #8B5CF6;
+  --color-primary-container: #2170E4;
+  --color-secondary-container: #6B38D4;
+}
+
+:root {
+  color-scheme: light;
+  --cx-bg: #F3F6FD;
+  --cx-backdrop-start: #F8FAFF;
+  --cx-backdrop-mid: #EEF2FF;
+  --cx-backdrop-end: #E6ECFA;
+  --cx-glow-blue: rgba(59, 130, 246, 0.14);
+  --cx-glow-violet: rgba(139, 92, 246, 0.12);
+
+  --cx-surface-glass: rgba(255, 255, 255, 0.78);
+  --cx-surface-high: rgba(241, 245, 249, 0.9);
+  --cx-surface-highest: #E2E8F0;
+  --cx-surface-low: rgba(248, 250, 252, 0.92);
+
+  --cx-border: rgba(148, 163, 184, 0.45);
+  --cx-border-strong: rgba(148, 163, 184, 0.55);
+  --cx-divider: rgba(148, 163, 184, 0.4);
+
+  --cx-text-strong: #0F172A;
+  --cx-text-surface: #1E293B;
+  --cx-text-muted: #475569;
+  --cx-primary: #2563EB;
+  --cx-secondary: #6D28D9;
+
+  --cx-glass-shadow: 0 18px 48px -14px rgba(15, 23, 42, 0.1), inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+  --cx-glass-shadow-hover: 0 22px 54px -14px rgba(15, 23, 42, 0.14), inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+}
+
+.dark {
+  color-scheme: dark;
+  --cx-bg: #070B14;
+  --cx-backdrop-start: #070B14;
+  --cx-backdrop-mid: #0A0E17;
+  --cx-backdrop-end: #050810;
+  --cx-glow-blue: rgba(59, 130, 246, 0.16);
+  --cx-glow-violet: rgba(139, 92, 246, 0.14);
+
+  --cx-surface-glass: rgba(23, 28, 37, 0.6);
+  --cx-surface-high: rgba(30, 37, 54, 0.8);
+  --cx-surface-highest: #283044;
+  --cx-surface-low: rgba(17, 23, 38, 0.8);
+
+  --cx-border: rgba(44, 51, 71, 0.6);
+  --cx-border-strong: rgba(44, 51, 71, 0.72);
+  --cx-divider: rgba(44, 51, 71, 0.5);
+
+  --cx-text-strong: #FFFFFF;
+  --cx-text-surface: #DFE2F0;
+  --cx-text-muted: #A6ABBA;
+  --cx-primary: #ADC6FF;
+  --cx-secondary: #D0BCFF;
+
+  --cx-glass-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  --cx-glass-shadow-hover: 0 28px 72px -16px rgba(15, 23, 42, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--cx-bg);
+  color: var(--cx-text-surface);
+  font-family: var(--font-body);
+}
+
+.chronox-backdrop {
+  background:
+    radial-gradient(circle at 22% 20%, var(--cx-glow-blue), transparent 45%),
+    radial-gradient(circle at 78% 78%, var(--cx-glow-violet), transparent 48%),
+    linear-gradient(160deg, var(--cx-backdrop-start) 0%, var(--cx-backdrop-mid) 52%, var(--cx-backdrop-end) 100%);
+  transition: background 300ms ease, color 200ms ease;
+}
+
+.chronox-glass {
+  background-color: var(--cx-surface-glass);
+  border: 1px solid var(--cx-border);
+  box-shadow: var(--cx-glass-shadow);
+  transition: transform 180ms ease-out, border-color 180ms ease-out, box-shadow 220ms ease-out, background-color 220ms ease-out;
+}
+
+.chronox-glass:hover {
+  box-shadow: var(--cx-glass-shadow-hover);
+}
+
+.chronox-surface-high {
+  background-color: var(--cx-surface-high);
+  border: 1px solid var(--cx-border-strong);
+}
+
+.chronox-surface-low {
+  background-color: var(--cx-surface-low);
+  border: 1px solid var(--cx-border);
+}
+
+@keyframes digitTick {
+  0% {
+    opacity: 0.55;
+    transform: translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.digit-tick {
+  animation: digitTick 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes colonBreath {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.colon-breath {
+  animation: colonBreath 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .digit-tick,
+  .colon-breath {
+    animation: none !important;
+  }
+  .chronox-glass,
+  button,
+  a {
+    transition: none !important;
+  }
+}
